@@ -1,0 +1,10 @@
+{
+  "name": "restoos",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "build": "npm run build --workspace @restoos/api && npm run build --workspace @restoos/web"
+  }
+}

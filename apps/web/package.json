@@ -1,0 +1,1 @@
+{"name":"@restoos/web","version":"0.1.0","private":true,"scripts":{"build":"node copy-demo.cjs && next build","start":"next start","dev":"node copy-demo.cjs && next dev"},"dependencies":{"next":"^16.0.0","react":"^19.2.0","react-dom":"^19.2.0"}}

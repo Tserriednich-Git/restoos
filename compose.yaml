@@ -1,0 +1,54 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: resto
+      POSTGRES_PASSWORD: local-resto-postgres
+      POSTGRES_DB: resto
+    volumes:
+      - resto-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U resto -d resto"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    command: npm run start --workspace @restoos/api
+    ports:
+      - "127.0.0.1:3001:3001"
+    environment:
+      DATABASE_URL: postgres://resto:local-resto-postgres@postgres:5432/resto
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET: local-resto-demo-session-only-replace-this-secret
+      PUBLIC_WEB_ORIGINS: http://localhost:3000
+      DEMO_MODE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3001/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    build: .
+    command: npm run start --workspace @restoos/web
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      PUBLIC_API_ORIGIN: http://localhost:3001
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  resto-data:
